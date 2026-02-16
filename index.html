@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Native Shift Method™ Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+<style>
+/* --- RESET & BASE --- */
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+body { background-color: #0f172a; color: #e2e8f0; display: flex; height: 100vh; overflow: hidden; }
+
+/* --- SIDEBAR --- */
+.sidebar {
+  width: 300px; background-color: #020617; display: flex; flex-direction: column;
+  border-right: 1px solid #1e293b; padding: 20px; flex-shrink: 0;
+  overflow-y: auto;
+}
+.brand { color: #38bdf8; font-weight: 800; font-size: 1.2rem; margin-bottom: 20px; letter-spacing: -0.5px; text-transform: uppercase; text-align: center; }
+
+/* GAMIFICATION PROFILE CARD */
+.profile-card {
+  background: #1e293b; border-radius: 12px; padding: 15px; margin-bottom: 20px;
+  border: 1px solid #334155; text-align: center;
+}
+.user-rank { color: #facc15; font-weight: 800; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+.user-level { font-size: 2rem; font-weight: 800; color: white; line-height: 1; }
+.level-label { font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; }
+.xp-bar-container {
+  width: 100%; height: 8px; background: #0f172a; border-radius: 4px; margin: 10px 0; overflow: hidden;
+}
+.xp-bar-fill {
+  height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #22c55e);
+  transition: width 0.5s ease;
+}
+.xp-text { font-size: 0.75rem; color: #cbd5e1; display: flex; justify-content: space-between; }
+.badges-container { display: flex; justify-content: center; gap: 5px; margin-top: 10px; flex-wrap: wrap; }
+.badge { font-size: 1.2rem; cursor: help; }
+
+/* NAV */
+.nav-label { font-size: 0.75rem; text-transform: uppercase; color: #64748b; margin-bottom: 10px; font-weight: 600; letter-spacing: 1px; margin-top: 20px; }
+.sidebar button {
+  width: 100%; padding: 12px 16px; margin-bottom: 6px; background: transparent;
+  color: #94a3b8; border: 1px solid transparent; border-radius: 8px; cursor: pointer;
+  text-align: left; font-size: 0.9rem; transition: all 0.2s ease; display: flex;
+  align-items: center; justify-content: space-between;
+}
+.sidebar button:hover:not(.locked) { background: #1e293b; color: #f8fafc; }
+.sidebar button.active { background: #0f172a; border-color: #38bdf8; color: #38bdf8; font-weight: 600; box-shadow: 0 0 15px rgba(56, 189, 248, 0.1); }
+.sidebar button.locked { opacity: 0.5; cursor: not-allowed; }
+.lock-icon { font-size: 0.8rem; }
+
+/* LANGUAGE CONTROLS */
+.lang-controls { margin-top: 20px; border-top: 1px solid #1e293b; padding-top: 20px; }
+.french-unlock-btn {
+  width: 100%; padding: 12px; background: linear-gradient(45deg, #0055A4, #EF4135); 
+  color: white; border: none; font-weight: bold; border-radius: 8px; cursor: pointer;
+  display: flex; justify-content: center; align-items: center; gap: 8px;
+}
+.lang-toggle-btn {
+  width: 100%; padding: 12px; background: #1e293b; color: #f8fafc;
+  border: 1px solid #38bdf8; font-weight: bold; border-radius: 8px; cursor: pointer;
+  display: none; justify-content: center; align-items: center; gap: 8px; transition: background 0.3s;
+}
+.lang-toggle-btn:hover { background: #38bdf8; color: #0f172a; }
+
+/* --- MAIN CONTENT --- */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.top-header { background: #0f172a; padding: 20px 40px; text-align: center; border-bottom: 1px solid #1e293b; z-index: 10; }
+.main-title { font-size: 1.8rem; font-weight: 800; color: #f8fafc; margin-bottom: 5px; letter-spacing: -1px; }
+.author-tag { font-size: 0.9rem; color: #38bdf8; font-weight: 400; margin-left: 10px; }
+.subtitle-bridge { 
+  font-size: 1.1rem; color: #e2e8f0; font-weight: 800; font-style: italic;
+  background: rgba(56, 189, 248, 0.1); display: inline-block; padding: 8px 20px; 
+  border-radius: 50px; border: 1px solid rgba(56, 189, 248, 0.2); margin-top: 10px;
+}
+.selling-points { display: flex; justify-content: center; gap: 20px; margin-top: 15px; flex-wrap: wrap; }
+.sp-item { font-size: 0.9rem; font-weight: 600; }
+.sp-1 { color: #4ade80; } .sp-2 { color: #22d3ee; } .sp-3 { color: #fbbf24; }
+.content-scroll { flex: 1; overflow-y: auto; padding: 40px; }
+
+/* DYNAMIC CONTENT */
+.module-image { width: 100%; height: 250px; object-fit: cover; border-radius: 12px; margin-bottom: 25px; border: 1px solid #334155; }
+.section-box { background: #1e293b; border-radius: 12px; padding: 25px; margin-bottom: 20px; border-left: 4px solid #38bdf8; }
+.section-title { color: #38bdf8; font-size: 1.1rem; margin-bottom: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+.text-content { color: #cbd5e1; line-height: 1.6; font-size: 1rem; }
+.highlight { color: #facc15; font-weight: bold; }
+.native-text { font-size: 1.2rem; color: #fff; font-style: italic; margin-top: 5px; }
+.check-btn { background: #38bdf8; color: #0f172a; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+.complete-btn { background: #22c55e; color: #0f172a; border: none; padding: 15px; width: 100%; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 1.1rem; margin-top: 30px; transition: transform 0.2s; }
+.complete-btn:hover { transform: scale(1.02); }
+.feedback-msg { margin-top: 10px; font-weight: bold; }
+
+/* MODAL */
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: none; justify-content: center; align-items: center; z-index: 100; }
+.modal-box { background: #1e293b; padding: 30px; border-radius: 12px; text-align: center; border: 1px solid #334155; }
+
+/* XP ANIMATION */
+@keyframes floatUp { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-20px); } }
+.xp-popup { position: fixed; color: #facc15; font-weight: bold; font-size: 1.5rem; pointer-events: none; animation: floatUp 1s ease-out forwards; z-index: 200; }
+
+</style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">Native Shift™</div>
+
+    <!-- GAMIFICATION PROFILE -->
+    <div class="profile-card">
+      <div class="user-rank" id="userRank">Tourist</div>
+      <div class="user-level" id="userLevel">1</div>
+      <div class="level-label">Level</div>
+
+      <div class="xp-bar-container">
+        <div class="xp-bar-fill" id="xpFill"></div>
+      </div>
+      <div class="xp-text">
+        <span id="currentXP">0 XP</span>
+        <span id="nextLevelXP">100 XP</span>
+      </div>
+
+      <div class="badges-container" id="badgesContainer">
+        <!-- Badges will appear here -->
+      </div>
+    </div>
+
+    <div class="nav-label">Introduction</div>
+    <div id="sidebar-intro"></div>
+
+    <div class="nav-label">Modules</div>
+    <div id="sidebar-modules"></div>
+
+    <div class="lang-controls">
+      <button id="unlockBtn" onclick="openFrenchModal()" class="french-unlock-btn">
+        <span>🔒 Unlock French Mode</span>
+      </button>
+      <button id="toggleBtn" onclick="toggleLanguage()" class="lang-toggle-btn">
+        <span>🇺🇸 Switch to English</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <main class="main">
+    <header class="top-header">
+      <h1 class="main-title">Native Shift Method™ <span class="author-tag">by Daby</span></h1>
+      <div class="subtitle-bridge" id="subtitle">🇧🇷 Brazilian cognitive bridge to native English 🌎</div>
+      <div class="selling-points">
+        <span class="sp-item sp-1">👉 Melhor que 90% dos cursos de inglês brasileiros</span>
+        <span class="sp-item sp-2">👉 Mais moderno que livros didáticos tradicionais</span>
+        <span class="sp-item sp-3">👉 Potencialmente vendável globalmente</span>
+      </div>
+    </header>
+
+    <div class="content-scroll" id="dynamic-content"></div>
+  </main>
+
+  <!-- PASSCODE MODAL -->
+  <div class="modal-overlay" id="frenchModal">
+    <div class="modal-box">
+      <h2 style="margin-bottom: 15px;">🇫🇷 Unlock French System</h2>
+      <p style="margin-bottom: 15px; color: #94a3b8;">Enter your access code.</p>
+      <input type="password" id="passcode" placeholder="Code" style="padding: 10px; border-radius: 4px; border: none; text-align: center;">
+      <br><br>
+      <button onclick="checkPasscode()" class="check-btn">Unlock</button>
+      <button onclick="closeFrenchModal()" style="background: transparent; border: none; color: #94a3b8; margin-left: 10px; cursor: pointer;">Cancel</button>
+    </div>
+  </div>
+
+<script>
+  // --- GAMIFICATION STATE ---
+  let userStats = {
+    xp: 0,
+    level: 1,
+    rank: "Tourist",
+    badges: []
+  };
+
+  const RANKS = ["Tourist", "Explorer", "Resident", "Fluent", "Native-Like", "Master"];
+  const LEVEL_XP = 100; // XP needed per level
+
+  function addXP(amount) {
+    userStats.xp += amount;
+
+    // Check Level Up
+    const needed = userStats.level * LEVEL_XP;
+    if (userStats.xp >= needed) {
+      userStats.level++;
+      userStats.rank = RANKS[Math.min(userStats.level - 1, RANKS.length - 1)];
+      alert(`🎉 LEVEL UP! You are now Level ${userStats.level}: ${userStats.rank}`);
+    }
+
+    updateProfileUI();
+    showXPPopup(amount);
+  }
+
+  function awardBadge(icon, title) {
+    if (!userStats.badges.includes(title)) {
+      userStats.badges.push(title);
+      const badge = document.createElement('span');
+      badge.className = 'badge';
+      badge.textContent = icon;
+      badge.title = title;
+      document.getElementById('badgesContainer').appendChild(badge);
+      alert(`🏅 New Badge Unlocked: ${title}`);
+    }
+  }
+
+  function updateProfileUI() {
+    document.getElementById('userLevel').textContent = userStats.level;
+    document.getElementById('userRank').textContent = userStats.rank;
+    document.getElementById('currentXP').textContent = `${userStats.xp} XP`;
+
+    const nextXP = userStats.level * LEVEL_XP;
+    document.getElementById('nextLevelXP').textContent = `${nextXP} XP`;
+
+    const prevXP = (userStats.level - 1) * LEVEL_XP;
+    const progress = ((userStats.xp - prevXP) / (nextXP - prevXP)) * 100;
+    document.getElementById('xpFill').style.width = `${progress}%`;
+  }
+
+  function showXPPopup(amount) {
+    const popup = document.createElement('div');
+    popup.className = 'xp-popup';
+    popup.textContent = `+${amount} XP`;
+    popup.style.left = '50%';
+    popup.style.top = '50%';
+    document.body.appendChild(popup);
+    setTimeout(() => popup.remove(), 1000);
+  }
+
+  // --- APP STATE ---
+  let currentLang = 'en';
+  let isFrenchUnlocked = false;
+  let unlockedTabs = [0, 1];
+
+  // --- DATABASE ---
+  function createPlaceholder(id, ptTitle) {
+    return {
+      type: 'lesson',
+      imageKeyword: "learning",
+      ptExpression: ptTitle,
+      en: { targetExpression: "Coming Soon", situationTitle: "Under Construction", situationText: "Available soon.", nativeText: "Stay tuned!", alternatives: ["-"], rude: "-", mcqQuestion: "Placeholder Question", mcqOptions: ["A", "B"], correctIndex: 0 },
+      fr: { targetExpression: "À venir", situationTitle: "En construction", situationText: "Bientôt disponible.", nativeText: "Restez à l'écoute !", alternatives: ["-"], rude: "-", mcqQuestion: "Question Placeholder", mcqOptions: ["A", "B"], correctIndex: 0 }
+    };
+  }
+
+  const db = {
+    0: { type: 'intro', en: { title: "Welcome", text: "Neuro-linguistic programming..." }, fr: { title: "Bienvenue", text: "La PNL..." } },
+    1: { type: 'lesson', imageKeyword: "bakery", ptExpression: "Vou querer isso", en: { targetExpression: "I'd like that", situationTitle: "At the Bakery", situationText: "You enter a bakery. The clerk asks 'What can I get you?'. You point to a croissant and say:", nativeText: "I'd like that, please.", alternatives: ["I'll have that", "Can I get that?"], rude: "I want that (Too direct)", mcqQuestion: "The waiter asks 'What can I get you?'. You answer:", mcqOptions: ["I want this", "I'd like this", "Give me this"], correctIndex: 1 }, fr: { targetExpression: "Je voudrais ça", situationTitle: "À la Boulangerie", situationText: "Vous entrez dans une boulangerie. Le vendeur demande 'Qu'est-ce que je vous sers ?'. Vous dites :", nativeText: "Je voudrais ça, s'il vous plaît.", alternatives: ["Je vais prendre ça", "Est-ce que je peux avoir ça ?"], rude: "Je veux ça (Trop direct)", mcqQuestion: "Le serveur demande 'Qu'est-ce que je vous sers ?'. Vous répondez :", mcqOptions: ["Je veux ça", "Je voudrais ça", "Donne-moi ça"], correctIndex: 1 } },
+    2: { type: 'lesson', imageKeyword: "meeting", ptExpression: "Entendi!", en: { targetExpression: "Got it!", situationTitle: "Instructions", situationText: "Your boss explains a task. You say:", nativeText: "Got it!", alternatives: ["Understood", "I see"], rude: "I know (Arrogant)", mcqQuestion: "Someone explains a direction. You say:", mcqOptions: ["I know", "Got it", "I comprehend"], correctIndex: 1 }, fr: { targetExpression: "C'est noté !", situationTitle: "Instructions", situationText: "Votre patron explique une tâche. Vous dites :", nativeText: "C'est noté !", alternatives: ["J'ai compris", "Ça marche"], rude: "Je sais (Arrogant)", mcqQuestion: "Quelqu'un explique le chemin. Vous dites :", mcqOptions: ["Je sais", "C'est noté", "Je comprends"], correctIndex: 1 } },
+    3: createPlaceholder(3, "Me vê um..."), 4: createPlaceholder(4, "Pois não?"), 5: createPlaceholder(5, "Imagina!"), 6: createPlaceholder(6, "Combinado"), 7: createPlaceholder(7, "Fique à vontade"), 8: createPlaceholder(8, "Com licença"), 9: createPlaceholder(9, "Desculpa qualquer coisa"), 10: createPlaceholder(10, "Vai dar certo"), 11: createPlaceholder(11, "E aí?"), 12: createPlaceholder(12, "Beleza?"), 13: createPlaceholder(13, "Capaz!"), 14: createPlaceholder(14, "Nossa!"), 15: createPlaceholder(15, "Vixe!"), 16: createPlaceholder(16, "🏆 Final Lab")
+  };
+
+  // --- UI GENERATION ---
+  function generateSidebar() {
+    const introContainer = document.getElementById('sidebar-intro');
+    const modulesContainer = document.getElementById('sidebar-modules');
+
+    introContainer.innerHTML = `<button onclick="renderTab(0)" id="btn-0" class="active"><span>🏠 Start Here</span></button>`;
+
+    let modulesHTML = '';
+    for (let i = 1; i <= 16; i++) {
+      const isLocked = !unlockedTabs.includes(i);
+      const lockIcon = isLocked ? '🔒' : '';
+      const lockClass = isLocked ? 'locked' : '';
+      modulesHTML += `<button onclick="renderTab(${i})" id="btn-${i}" class="${lockClass}"><span>${i}. ${db[i].ptExpression}</span> <span class="lock-icon">${lockIcon}</span></button>`;
+    }
+    modulesContainer.innerHTML = modulesHTML;
+  }
+
+  // --- RENDER ---
+  function renderTab(tabIndex) {
+    if (!unlockedTabs.includes(tabIndex)) { alert("🔒 Complete the previous lesson first!"); return; }
+
+    document.querySelectorAll('.sidebar button').forEach(b => b.classList.remove('active'));
+    document.getElementById(`btn-${tabIndex}`).classList.add('active');
+
+    const container = document.getElementById('dynamic-content');
+    const data = db[tabIndex];
+    const content = data[currentLang];
+
+    if (data.type === 'intro') {
+      container.innerHTML = `<div class="section-box"><h2 style="color:#38bdf8; margin-bottom:15px;">${content.title}</h2><p class="text-content">${content.text}</p><button class="complete-btn" onclick="completeTab(${tabIndex})">Start Journey 🚀</button></div>`;
+      return;
+    }
+
+    const imageUrl = `https://source.unsplash.com/800x400/?${data.imageKeyword}`;
+    container.innerHTML = `
+      <img src="${imageUrl}" class="module-image" alt="${data.imageKeyword}">
+      <div class="section-box"><div class="section-title">🇧🇷 Brazilian Context</div><p class="text-content">Expressão: <span class="highlight">"${data.ptExpression}"</span></p></div>
+      <div class="section-box"><div class="section-title">${currentLang === 'en' ? '🇺🇸 Native Context' : '🇫🇷 Contexte Natif'}</div><h3 style="color:white; margin-bottom:10px;">${content.situationTitle}</h3><p class="text-content">${content.situationText}</p><div class="native-text">"${content.nativeText}"</div></div>
+      <div class="section-box"><div class="section-title">🧠 Challenge</div><p class="text-content">${content.mcqQuestion}</p><div style="margin-top:15px;">${content.mcqOptions.map((opt, i) => `<label style="display:block; margin-bottom:10px; cursor:pointer; padding:10px; background:#0f172a; border-radius:6px;"><input type="radio" name="mcq" value="${i}"> ${opt}</label>`).join('')}</div><button class="check-btn" onclick="checkMCQ(${tabIndex}, ${content.correctIndex})">Check Answer</button><p id="feedback-${tabIndex}" class="feedback-msg"></p></div>
+      <button class="complete-btn" onclick="completeTab(${tabIndex})">I am happy with this expression ✅</button>
+    `;
+  }
+
+  // --- LOGIC ---
+  function checkMCQ(tabIndex, correctIndex) {
+    const selected = document.querySelector('input[name="mcq"]:checked');
+    const feedback = document.getElementById(`feedback-${tabIndex}`);
+
+    if (!selected) { feedback.textContent = "Select an option."; feedback.style.color = "#facc15"; return; }
+
+    if (parseInt(selected.value) === correctIndex) {
+      feedback.textContent = "Correct! +10 XP";
+      feedback.style.color = "#22c55e";
+      addXP(10); // GAMIFICATION
+    } else {
+      feedback.textContent = "Try again.";
+      feedback.style.color = "#ef4444";
+    }
+  }
+
+  function completeTab(index) {
+    const next = index + 1;
+    if (db[next] && !unlockedTabs.includes(next)) {
+      unlockedTabs.push(next);
+      generateSidebar();
+      document.getElementById(`btn-${index}`).classList.add('active');
+      addXP(50); // GAMIFICATION
+    }
+    if (db[next]) renderTab(next);
+    else alert("🎉 All modules completed!");
+  }
+
+  function openFrenchModal() { document.getElementById('frenchModal').style.display = 'flex'; }
+  function closeFrenchModal() { document.getElementById('frenchModal').style.display = 'none'; }
+
+  function checkPasscode() {
+    const code = document.getElementById('passcode').value;
+    if (code === "01020") { // CODE IS HIDDEN IN LOGIC ONLY
+      isFrenchUnlocked = true;
+      closeFrenchModal();
+      switchToLanguage('fr');
+      document.getElementById('unlockBtn').style.display = 'none';
+      document.getElementById('toggleBtn').style.display = 'flex';
+      addXP(100); // BONUS XP
+      awardBadge('🇫🇷', 'Polyglot'); // BADGE
+      alert("🇫🇷 French System Unlocked! +100 XP");
+    } else {
+      alert("❌ Incorrect Code");
+    }
+  }
+
+  function toggleLanguage() {
+    switchToLanguage(currentLang === 'en' ? 'fr' : 'en');
+  }
+
+  function switchToLanguage(lang) {
+    currentLang = lang;
+    const subtitle = document.getElementById('subtitle');
+    const toggleBtn = document.getElementById('toggleBtn');
+    if (lang === 'fr') {
+      subtitle.textContent = "🇧🇷 Brazilian cognitive bridge to native French 🇫🇷";
+      toggleBtn.innerHTML = "<span>🇺🇸 Switch to English</span>";
+    } else {
+      subtitle.textContent = "🇧🇷 Brazilian cognitive bridge to native English 🌎";
+      toggleBtn.innerHTML = "<span>🇫🇷 Switch to French</span>";
+    }
+    const activeBtn = document.querySelector('.sidebar button.active');
+    const activeId = activeBtn ? parseInt(activeBtn.id.split('-')[1]) : 0;
+    renderTab(activeId);
+  }
+
+  // Init
+  generateSidebar();
+  renderTab(0);
+  updateProfileUI();
+
+</script>
+</body>
+</html>
